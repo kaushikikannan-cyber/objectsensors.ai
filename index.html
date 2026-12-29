@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ObjectMind AI — Memory for Physical Objects</title>
+  <meta name="theme-color" content="#070b14" />
+  <style>
+/* ObjectMind AI — 100% Offline Exhibition Dashboard Theme (Zero External CDNs) */
+:root {
+  --bg: #070b14;
+  --bg-elev: #0d1424;
+  --card: rgba(15, 23, 42, 0.86);
+  --card-hover: rgba(23, 35, 62, 0.94);
+  --border: rgba(148, 163, 184, 0.16);
+  --border-bright: rgba(56, 189, 248, 0.45);
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --emerald: #34d399;
+  --amber: #fbbf24;
+  --rose: #fb7185;
+  --violet: #a78bfa;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.14), transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(129, 140, 248, 0.13), transparent 38%),
+    radial-gradient(circle at 50% 96%, rgba(52, 211, 153, 0.08), transparent 40%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font-family: inherit; color: inherit; }
+
+.app-shell {
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 16px 20px 40px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-logo {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  display: grid; place-items: center;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+}
+.brand-logo svg { width: 24px; height: 24px; color: #fff; }
+.brand-title { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+.brand-sub { font-size: 12px; color: var(--text-muted); }
+
+.top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.7);
+  color: var(--text-muted);
+}
+.pill .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 8px var(--emerald);
+}
+.pill.offline { color: var(--emerald); border-color: rgba(52, 211, 153, 0.32); }
+.pill.hub { color: var(--accent); border-color: rgba(56, 189, 248, 0.35); }
+.pill.warn { color: var(--amber); border-color: rgba(251, 191, 36, 0.35); }
+.pill.warn .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 8px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(30, 41, 59, 0.75);
+  color: var(--text);
+  font-size: 13px; font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.btn:hover { background: rgba(51, 65, 85, 0.9); border-color: rgba(148, 163, 184, 0.35); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-primary {
+  background: linear-gradient(135deg, #0284c7, #4f46e5);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #fff;
+}
+.btn-primary:hover { filter: brightness(1.1); }
+.btn-emerald {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+.btn-emerald:hover { background: rgba(16, 185, 129, 0.28); }
+.btn-amber {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(251, 191, 36, 0.4);
+  color: #fcd34d;
+}
+.btn-danger {
+  background: rgba(244, 63, 94, 0.14);
+  border-color: rgba(251, 113, 133, 0.38);
+  color: #fda4af;
+}
+.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+.btn.active-toggle {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: var(--accent);
+  color: #bae6fd;
+}
+
+/* KPI Row */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+.kpi-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
+.kpi-value { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.kpi-sub { font-size: 11px; color: var(--text-dim); margin-top: 1px; }
+.kpi-icon {
+  width: 40px; height: 40px; border-radius: 11px;
+  display: grid; place-items: center;
+  font-size: 19px;
+  border: 1px solid var(--border);
+  background: rgba(30, 41, 59, 0.65);
+}
+
+/* Navigation Tabs */
+.nav-tabs {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin: 14px 0;
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.tab-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 15px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600; font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.tab-btn:hover { color: var(--text); background: rgba(51, 65, 85, 0.4); }
+.tab-btn.active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(99, 102, 241, 0.22));
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #f0f9ff;
+}
+
+.tab-panel { display: none; animation: fadeIn 0.2s ease; }
+.tab-panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Cards & Grid */
+.grid-2 { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 14px; }
+.grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 12px;
+}
+.card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.card-sub { font-size: 12px; color: var(--text-muted); }
+
+/* Spatial Room Map */
+.spatial-map {
+  position: relative;
+  height: 360px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  background:
+    linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, #0f1b33, #080e1c);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+  overflow: hidden;
+}
+.map-label {
+  position: absolute; top: 10px; left: 12px;
+  font-family: var(--mono); font-size: 10px; color: var(--text-dim);
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.zone-box {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 148px;
+  max-width: 240px;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  transition: all 0.22s ease;
+  cursor: pointer;
+}
+.zone-box:hover { border-color: var(--zone-color, var(--accent)); transform: translate(-50%, -50%) scale(1.03); }
+.zone-box.highlighted {
+  border-color: var(--zone-color, var(--accent));
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22), 0 0 28px rgba(56, 189, 248, 0.38);
+}
+.zone-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; font-weight: 700; margin-bottom: 6px;
+}
+.zone-node { font-family: var(--mono); font-size: 10px; color: var(--text-dim); }
+.zone-items { display: flex; flex-wrap: wrap; gap: 5px; }
+.obj-pin {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: var(--text);
+  transition: all 0.18s ease;
+}
+.obj-pin .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); }
+.obj-pin.stale .status-dot { background: var(--amber); }
+.obj-pin.missing { border-color: rgba(251, 113, 133, 0.55); background: rgba(159, 18, 57, 0.28); }
+.obj-pin.missing .status-dot { background: var(--rose); box-shadow: 0 0 6px var(--rose); }
+.obj-pin.highlighted {
+  border-color: var(--accent);
+  background: rgba(14, 165, 233, 0.28);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+/* Assistant Chat */
+.chat-box {
+  display: flex; flex-direction: column;
+  height: 360px;
+}
+.chat-log {
+  flex: 1;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px;
+  padding-right: 4px;
+  margin-bottom: 10px;
+}
+.msg {
+  max-width: 92%;
+  padding: 10px 13px;
+  border-radius: 12px;
+  font-size: 13px;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+.msg.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.3), rgba(99, 102, 241, 0.3));
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+.msg.ai {
+  align-self: flex-start;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid var(--border);
+}
+.msg code {
+  font-family: var(--mono); font-size: 11px;
+  background: rgba(15, 23, 42, 0.85);
+  padding: 1px 5px; border-radius: 4px; color: var(--accent);
+}
+.prompt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chip {
+  font-size: 11px; padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.chip:hover { color: var(--accent); border-color: rgba(56, 189, 248, 0.45); }
+.chat-input-row { display: flex; gap: 8px; }
+
+/* Form controls */
+.input, .select, .textarea {
+  width: 100%;
+  background: rgba(8, 13, 25, 0.85);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+}
+.input:focus, .select:focus, .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16); }
+.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+.field label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+/* Timeline */
+.timeline { display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; }
+.tl-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid var(--border);
+}
+.tl-badge {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 6px;
+  background: rgba(56, 189, 248, 0.16); color: var(--accent);
+  white-space: nowrap;
+}
+.tl-badge.moved { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
+.tl-badge.nfc_tap { background: rgba(52, 211, 153, 0.16); color: var(--emerald); }
+.tl-badge.zone_change { background: rgba(251, 113, 133, 0.16); color: var(--rose); }
+.tl-body { flex: 1; font-size: 12.5px; }
+.tl-meta { font-size: 11px; color: var(--text-dim); margin-top: 2px; font-family: var(--mono); }
+
+/* Vision Scanner */
+.camera-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #04070f;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  display: grid; place-items: center;
+}
+.camera-stage video, .camera-stage img.uploaded-preview {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.camera-stage canvas.overlay {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+}
+.roi-box {
+  position: absolute;
+  left: 20%; top: 20%; width: 60%; height: 60%;
+  border: 2px dashed rgba(56, 189, 248, 0.85);
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.25);
+  pointer-events: none;
+}
+.roi-tag {
+  position: absolute; top: -22px; left: 0;
+  font-family: var(--mono); font-size: 10px;
+  background: rgba(14, 165, 233, 0.9); color: #fff;
+  padding: 2px 7px; border-radius: 4px;
+}
+.cam-placeholder { text-align: center; color: var(--text-muted); padding: 20px; }
+.match-bar-wrap { margin-top: 6px; }
+.match-row { margin-bottom: 9px; }
+.match-row-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 3px; }
+.bar-bg { height: 8px; border-radius: 999px; background: rgba(30, 41, 59, 0.95); overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0ea5e9, #34d399); transition: width 0.25s ease; }
+
+/* Object Registry Cards */
+.obj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.obj-card {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px;
+  display: flex; flex-direction: column; gap: 8px;
+  transition: border-color 0.16s ease;
+}
+.obj-card:hover { border-color: rgba(56, 189, 248, 0.42); }
+.obj-card.missing { border-color: rgba(251, 113, 133, 0.55); }
+.obj-card-top { display: flex; gap: 11px; align-items: center; }
+.obj-thumb {
+  width: 58px; height: 58px; border-radius: 10px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: grid; place-items: center; font-size: 24px; flex-shrink: 0;
+}
+.obj-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.obj-name { font-weight: 700; font-size: 14.5px; }
+.obj-meta { font-size: 11.5px; color: var(--text-muted); }
+.obj-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag {
+  font-size: 10.5px; padding: 2px 7px; border-radius: 6px;
+  background: rgba(30, 41, 59, 0.88); border: 1px solid var(--border); color: var(--text-muted);
+  font-family: var(--mono);
+}
+.tag.ok { color: var(--emerald); border-color: rgba(52, 211, 153, 0.35); }
+.tag.missing { color: var(--rose); border-color: rgba(251, 113, 133, 0.4); }
+.tag.zone { color: var(--accent); border-color: rgba(56, 189, 248, 0.35); }
+.obj-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+
+/* Hardware Lab */
+.node-card {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+.node-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.node-id { font-family: var(--mono); font-weight: 700; font-size: 13px; color: var(--accent); }
+.console {
+  font-family: var(--mono); font-size: 11.5px;
+  background: #040812;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  height: 220px;
+  overflow-y: auto;
+  color: #7dd3fc;
+  white-space: pre-wrap;
+}
+.code-block {
+  font-family: var(--mono); font-size: 11.5px;
+  background: #040812;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px;
+  overflow-x: auto;
+  color: #cbd5e1;
+  white-space: pre;
+}
+
+/* Tables */
+table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.data-table th, table.data-table td {
+  text-align: left; padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+table.data-table th { color: var(--text-muted); font-weight: 600; background: rgba(30, 41, 59, 0.4); }
+
+/* Toast */
+.toast-container {
+  position: fixed; right: 18px; bottom: 18px;
+  display: flex; flex-direction: column; gap: 8px;
+  z-index: 9999;
+}
+.toast {
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #f0f9ff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  max-width: 340px;
+  animation: fadeIn 0.2s ease;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(2, 6, 23, 0.72);
+  display: none; place-items: center;
+  z-index: 5000; padding: 16px;
+}
+.modal-backdrop.open { display: grid; }
+.modal {
+  width: 100%; max-width: 460px;
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .grid-2, .grid-equal { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .kpi-row { grid-template-columns: 1fr; }
+  .spatial-map { height: 420px; }
+  .zone-box { min-width: 128px; }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/>
+            <path d="M12 22V12"/>
+            <path d="M21 7l-9 5-9-5"/>
+            <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            ObjectMind AI
+            <span class="pill offline"><span class="dot"></span>100% OFFLINE</span>
+          </div>
+          <div class="brand-sub">Persistent AI Memory for Physical Objects · Vision + NFC/IoT Hybrid Prototype</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span id="backendStatusPill" class="pill warn"><span class="dot"></span>Browser Storage</span>
+        <span id="clockPill" class="pill">--:--:--</span>
+        <button id="voiceToggleBtn" class="btn btn-sm" title="Toggle spoken answers">🔊 Voice: Off</button>
+        <button id="exportBtn" class="btn btn-sm" title="Export memory JSON">⬇ Export</button>
+        <button id="resetDemoBtn" class="btn btn-sm btn-amber" title="Restore curated exhibition demo data">↺ Demo Reset</button>
+      </div>
+    </header>
+
+    <!-- KPI STRIP -->
+    <section class="kpi-row">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Objects Remembered</div>
+          <div id="kpiObjects" class="kpi-value">0</div>
+          <div class="kpi-sub">Active spatial memory entries</div>
+        </div>
+        <div class="kpi-icon">📦</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Monitored Zones</div>
+          <div id="kpiZones" class="kpi-value">0</div>
+          <div class="kpi-sub">Camera &amp; NFC stations</div>
+        </div>
+        <div class="kpi-icon">📍</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Memory Events</div>
+          <div id="kpiEvents" class="kpi-value">0</div>
+          <div class="kpi-sub">Detections, taps &amp; moves</div>
+        </div>
+        <div class="kpi-icon">🧠</div>
+      </div>
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Needs Attention</div>
+          <div id="kpiAlerts" class="kpi-value" style="color: var(--rose);">0</div>
+          <div class="kpi-sub">Missing or stale (&gt;2 hrs)</div>
+        </div>
+        <div class="kpi-icon">⚠️</div>
+      </div>
+    </section>
+
+    <!-- NAV TABS -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="map">🗺️ Memory Map &amp; Q&amp;A</button>
+      <button class="tab-btn" data-tab="vision">📷 Live Vision Scanner</button>
+      <button class="tab-btn" data-tab="registry">📦 Object Registry</button>
+      <button class="tab-btn" data-tab="iot">📡 IoT Hardware Lab</button>
+      <button class="tab-btn" data-tab="blueprint">🛠️ Hardware Blueprint</button>
+    </nav>
+
+    <!-- TAB 1: MEMORY MAP & Q&A -->
+    <section id="tab-map" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🏠 Live Spatial Memory Map</div>
+              <div class="card-sub">Click any zone or ask the AI where an object is to highlight it</div>
+            </div>
+            <button id="clearHighlightBtn" class="btn btn-sm">Clear Highlight</button>
+          </div>
+          <div id="spatialMap" class="spatial-map">
+            <div class="map-label">FLOORPLAN · LOCAL SPATIAL INDEX v1.0</div>
+          </div>
+          <div style="display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; font-size:11.5px; color:var(--text-muted);">
+            <span>🟢 Seen recently (&lt;1h)</span>
+            <span>🟡 Stale (&gt;1h)</span>
+            <span>🔴 Flagged missing</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">💬 Ask ObjectMind (Offline NLP)</div>
+              <div class="card-sub">No API key · Fuzzy matching, synonyms &amp; memory commands</div>
+            </div>
+            <button id="micBtn" class="btn btn-sm btn-primary" title="Speak a question (Chrome/Edge)">🎤 Speak</button>
+          </div>
+          <div class="chat-box">
+            <div id="chatLog" class="chat-log"></div>
+            <div class="prompt-chips">
+              <button class="chip" data-q="Where are my keys?">Where are my keys?</button>
+              <button class="chip" data-q="What is on the study desk?">Study desk items?</button>
+              <button class="chip" data-q="What am I missing?">What am I missing?</button>
+              <button class="chip" data-q="Did anything move?">Did anything move?</button>
+              <button class="chip" data-q="I moved my wallet to the entryway hook">Log: wallet → entryway</button>
+            </div>
+            <form id="chatForm" class="chat-input-row">
+              <input id="chatInput" class="input" placeholder="Ask e.g. 'Where are my glasses?' or 'Remember my charger is on the nightstand'" autocomplete="off" />
+              <button class="btn btn-primary" type="submit">Ask</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🕒 Memory Timeline (Recent Sightings &amp; Movements)</div>
+            <div class="card-sub">Every webcam match, NFC tag tap, zone change, or voice log is timestamped</div>
+          </div>
+          <button id="quickAddObjBtn" class="btn btn-sm btn-emerald">+ Add Object</button>
+        </div>
+        <div id="timelineList" class="timeline"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE VISION SCANNER -->
+    <section id="tab-vision" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📷 Offline Visual Memory Camera</div>
+              <div class="card-sub">Real HSV + 4×4 spatial RGB + Sobel edge few-shot recognition (no internet!)</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="startCamBtn" class="btn btn-sm btn-primary">▶ Start Webcam</button>
+              <button id="stopCamBtn" class="btn btn-sm" disabled>■ Stop</button>
+              <label class="btn btn-sm" style="cursor:pointer;">
+                📁 Upload Photo
+                <input id="photoUploadInput" type="file" accept="image/*" style="display:none;" />
+              </label>
+            </div>
+          </div>
+
+          <div class="camera-stage" id="cameraStage">
+            <video id="webcamVideo" autoplay playsinline muted style="display:none;"></video>
+            <img id="uploadedPreview" class="uploaded-preview" style="display:none;" alt="Uploaded preview" />
+            <canvas id="motionOverlay" class="overlay"></canvas>
+            <div class="roi-box" id="roiBox" style="display:none;">
+              <div class="roi-tag">FOCUS OBJECT HERE</div>
+            </div>
+            <div class="cam-placeholder" id="camPlaceholder">
+              <div style="font-size:38px; margin-bottom:6px;">🎥</div>
+              <div style="font-weight:700; color:var(--text);">Camera Offline / Ready</div>
+              <div style="font-size:12px; margin-top:4px;">Click <b>Start Webcam</b> (or <b>Upload Photo</b>) to teach &amp; recognize physical objects offline.</div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; align-items:center;">
+            <select id="scannerZoneSelect" class="select" style="width:auto; min-width:170px;"></select>
+            <button id="identifyBtn" class="btn btn-primary" disabled>🔍 Identify &amp; Remember</button>
+            <button id="toggleMotionBtn" class="btn btn-amber" disabled>👁 Start Zone Change Watch</button>
+            <span id="motionStatus" class="pill" style="margin-left:auto;">Change: 0%</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🧠 Teach New Object &amp; Live Match</div>
+              <div class="card-sub">Hold an item inside the dashed box, give it a name, and teach it in 1 click</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Object Name</label>
+            <input id="teachNameInput" class="input" placeholder="e.g. Red Water Bottle, Spectacles, Notebook" />
+          </div>
+          <div class="grid-equal" style="gap:8px;">
+            <div class="field">
+              <label>Category</label>
+              <select id="teachCategorySelect" class="select">
+                <option>Essentials</option>
+                <option>Personal</option>
+                <option>Daily</option>
+                <option>Electronics</option>
+                <option>Health</option>
+                <option>Study</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Optional NFC UID</label>
+              <input id="teachNfcInput" class="input" placeholder="e.g. A3:4F:92:1B" />
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:14px;">
+            <button id="teachBtn" class="btn btn-emerald" disabled style="flex:1;">✨ Teach Object Fingerprint</button>
+            <button id="snapshotLogBtn" class="btn btn-sm" disabled>📸 Save Snapshot</button>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px;">
+            <div style="font-size:12.5px; font-weight:700; margin-bottom:8px;">Recognition Confidence Results</div>
+            <div id="matchResults" class="card-sub">Teach 1+ objects or upload a photo, then click <b>Identify &amp; Remember</b>.</div>
+          </div>
+          <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:12px;">
+            <div style="font-size:12px; color:var(--text-muted);" id="descriptorMeta">Descriptor stats: waiting for frame…</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: OBJECT REGISTRY -->
+    <section id="tab-registry" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📦 Physical Object Registry</div>
+            <div class="card-sub">Manage every tracked object, NFC tag link, snapshot, and zone assignment</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="registrySearch" class="input" placeholder="Search object, zone, or NFC UID…" style="width:240px;" />
+            <button id="registryAddBtn" class="btn btn-emerald btn-sm">+ Add Object</button>
+          </div>
+        </div>
+        <div id="registryGrid" class="obj-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: IOT HARDWARE LAB -->
+    <section id="tab-iot" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📡 Connected Hardware &amp; Sensor Nodes</div>
+              <div class="card-sub">Plug in Arduino/ESP32 via USB Serial (Chrome/Edge) OR POST via Wi-Fi</div>
+            </div>
+            <button id="connectSerialBtn" class="btn btn-primary btn-sm">🔌 Connect USB Serial</button>
+          </div>
+          <div id="nodesGrid" class="grid-equal" style="gap:10px; margin-bottom:14px;"></div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px;">
+            <div class="card-title" style="margin-bottom:6px;">🧪 Virtual IoT Event Simulator (Live Demo Bench)</div>
+            <div class="card-sub" style="margin-bottom:10px;">Fires the exact same JSON payload as an ESP32-CAM or MFRC522 NFC reader!</div>
+            <div class="grid-equal" style="gap:8px;">
+              <div class="field">
+                <label>Simulated Physical Object / NFC Tag</label>
+                <select id="simObjectSelect" class="select"></select>
+              </div>
+              <div class="field">
+                <label>Target Zone / Sensor Station</label>
+                <select id="simZoneSelect" class="select"></select>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button id="simNfcBtn" class="btn btn-emerald">📶 Simulate NFC Tap</button>
+              <button id="simCamBtn" class="btn btn-primary">📷 Simulate ESP32-CAM Sighting</button>
+              <button id="simMotionBtn" class="btn btn-amber">⚡ Simulate Zone Change</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🧾 Live Telemetry Console</div>
+              <div class="card-sub">Incoming USB Serial &amp; Wi-Fi HTTP JSON events</div>
+            </div>
+            <button id="clearConsoleBtn" class="btn btn-sm">Clear</button>
+          </div>
+          <div id="iotConsole" class="console">[ObjectMind IoT Hub Ready]
+Waiting for USB Serial tap, Wi-Fi ESP32 POST, or Virtual Simulator event…</div>
+
+          <div style="margin-top:12px;">
+            <div style="font-size:12px; font-weight:700; margin-bottom:5px;">REST Endpoint for ESP32-CAM / ESP32-NFC (`server.ps1 -LanMode`)</div>
+            <div class="code-block">POST http://&lt;YOUR-PC-IP&gt;:8080/api/iot/event
+{
+  "node_id": "ESP32-NFC-01",
+  "event_type": "nfc_tap",
+  "zone": "Entryway Hook",
+  "nfc_uid": "A3:4F:92:1B",
+  "confidence": 99
+}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: HARDWARE BLUEPRINT -->
+    <section id="tab-blueprint" class="tab-panel">
+      <div class="grid-equal">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:8px;">🛒 Recommended Bill of Materials (Budget Exhibition Build)</div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Component</th><th>Role</th><th>Qty</th><th>Approx. Cost (INR)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>ESP32 DevKit V1 (Wi-Fi/USB)</td><td>NFC Hub / Node MCU</td><td>1</td><td>₹350 – ₹450</td></tr>
+              <tr><td>MFRC522 RFID/NFC Module</td><td>Tag Scanner (13.56 MHz)</td><td>1</td><td>₹120 – ₹180</td></tr>
+              <tr><td>NTAG213 / RC522 Key Fobs &amp; Stickers</td><td>Attach to Keys, Wallet, Bottle</td><td>5–10</td><td>₹100 – ₹200</td></tr>
+              <tr><td>AI-Thinker ESP32-CAM + MB Programmer</td><td>Desk/Shelf Snapshot Node</td><td>1</td><td>₹550 – ₹750</td></tr>
+              <tr><td>LED + Buzzer + Jumper Wires</td><td>Feedback Alert Indicator</td><td>1 set</td><td>₹80 – ₹150</td></tr>
+              <tr><td>Cardboard / Foam Board Miniature Room</td><td>Physical Zones Demo Model</td><td>1</td><td>₹100 – ₹200</td></tr>
+            </tbody>
+          </table>
+          <div class="card-sub" style="margin-top:10px;">
+            💡 <b>Ultra-Budget Option (~₹600):</b> Skip ESP32-CAM and use 1× Arduino Uno/Nano or ESP32 + 1× MFRC522 over USB Web Serial + your laptop webcam!
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:8px;">🔌 Wiring Pinout: ESP32 ↔ MFRC522 NFC Reader</div>
+          <table class="data-table">
+            <thead>
+              <tr><th>MFRC522 Pin</th><th>ESP32 GPIO</th><th>Arduino Uno Pin</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>3.3V (⚠️ NOT 5V!)</td><td>3V3</td><td>3.3V</td></tr>
+              <tr><td>GND</td><td>GND</td><td>GND</td></tr>
+              <tr><td>SDA (SS)</td><td>GPIO 5</td><td>D10</td></tr>
+              <tr><td>SCK</td><td>GPIO 18</td><td>D13</td></tr>
+              <tr><td>MOSI</td><td>GPIO 23</td><td>D11</td></tr>
+              <tr><td>MISO</td><td>GPIO 19</td><td>D12</td></tr>
+              <tr><td>RST</td><td>GPIO 22</td><td>D9</td></tr>
+            </tbody>
+          </table>
+          <div class="card-sub" style="margin-top:10px;">
+            Ready-to-flash Arduino IDE sketches are included inside the <code>firmware/</code> folder:<br/>
+            • <code>esp32_nfc_node.ino</code> (Wi-Fi + USB Serial dual mode)<br/>
+            • <code>esp32_cam_node.ino</code> (Shelf camera snapshot POST)<br/>
+            • <code>arduino_nfc_serial.ino</code> (Plug-and-play USB Web Serial)
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="card-title" style="margin-bottom:8px;">🎤 60-Second Exhibition Pitch Script (For Judges)</div>
+        <div class="grid-3">
+          <div style="background:rgba(30,41,59,0.55); border:1px solid var(--border); border-radius:10px; padding:12px;">
+            <div style="font-weight:700; color:var(--accent); margin-bottom:4px;">1. The Hook (15s)</div>
+            <div class="card-sub">"People spend minutes every day searching for keys, glasses, wallets, and medicine. ObjectMind AI gives everyday physical objects a <b>persistent, searchable digital memory</b> — 100% offline with zero privacy cloud uploads."</div>
+          </div>
+          <div style="background:rgba(30,41,59,0.55); border:1px solid var(--border); border-radius:10px; padding:12px;">
+            <div style="font-weight:700; color:var(--emerald); margin-bottom:4px;">2. Live Demo (30s)</div>
+            <div class="card-sub">Tap a physical NFC keychain (or press <b>Simulate NFC Tap</b>), show an object to the <b>Live Vision Scanner</b> and click <b>Teach → Identify</b>, then ask the dashboard by voice: <i>"Where are my keys?"</i> Watch the room map light up and speak the answer back!</div>
+          </div>
+          <div style="background:rgba(30,41,59,0.55); border:1px solid var(--border); border-radius:10px; padding:12px;">
+            <div style="font-weight:700; color:var(--amber); margin-bottom:4px;">3. Impact &amp; Future (15s)</div>
+            <div class="card-sub">"It helps elders track medicine, students manage gear, and busy households avoid stress. Next steps: YOLOv8 tiny-edge detection on Raspberry Pi, BLE tags, and multi-room ESP32-CAM mesh nodes."</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ADD OBJECT MODAL -->
+  <div id="addObjModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <div class="card-title">➕ Register New Physical Object</div>
+        <button id="closeModalBtn" class="btn btn-sm">✕</button>
+      </div>
+      <form id="addObjForm">
+        <div class="field">
+          <label>Object Name *</label>
+          <input id="modalName" class="input" required placeholder="e.g. Earbuds Case" />
+        </div>
+        <div class="grid-equal" style="gap:8px;">
+          <div class="field">
+            <label>Category</label>
+            <select id="modalCategory" class="select">
+              <option>Essentials</option><option>Personal</option><option>Daily</option>
+              <option>Electronics</option><option>Health</option><option>Study</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Starting Zone</label>
+            <select id="modalZone" class="select"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label>NFC / RFID Tag UID (optional)</label>
+          <input id="modalNfc" class="input" placeholder="e.g. F4:2A:88:1C" />
+        </div>
+        <div class="field">
+          <label>Notes / Description</label>
+          <input id="modalNotes" class="input" placeholder="Color, size, or reminder note" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+          <button type="button" id="cancelModalBtn" class="btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save to Memory</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+/**
+ * ObjectMind AI — 100% Offline Computer Vision Engine (Pure JS + Canvas)
+ *
+ * Implements two genuine, zero-dependency, offline vision capabilities:
+ *  1. Few-Shot Visual Fingerprinting ("Teach Once, Recognize Again")
+ *     - Extracts a normalized 128-dim descriptor combining:
+ *       * HSV Color Histogram (hue 16 bins + sat 8 bins + val 8 bins = 32 dims)
+ *       * 4x4 Spatial Grid Average RGB (48 dims)
+ *       * 4x4 Spatial Grid Sobel Edge Energy & Contrast (32 dims)
+ *       * Center-weighted RGB & aspect/brightness summary (16 dims)
+ *     - Compares live webcam ROI against stored object signatures using
+ *       cosine similarity + L2 distance fusion for honest match confidence.
+ *
+ *  2. Zone Motion / Change Detection
+ *     - Computes block-level pixel difference between a baseline frame and
+ *       the current frame to detect when an object is placed or removed,
+ *       plus returns a visual heatmap overlay data buffer.
+ */
+(function (global) {
+  'use strict';
+
+  const GRID = 4;
+  const SIZE = 48; // Working canvas resolution (fast & stable offline)
+
+  function rgbToHsv(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const d = max - min;
+    let h = 0;
+    const s = max === 0 ? 0 : d / max;
+    const v = max;
+    if (d !== 0) {
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+      else if (max === g) h = ((b - r) / d + 2) / 6;
+      else h = ((r - g) / d + 4) / 6;
+    }
+    return [h, s, v];
+  }
+
+  function normalizeVector(vec) {
+    let sumSq = 0;
+    for (let i = 0; i < vec.length; i++) sumSq += vec[i] * vec[i];
+    const norm = Math.sqrt(sumSq) || 1;
+    return vec.map((v) => +(v / norm).toFixed(5));
+  }
+
+  function getImageDataFromSource(source, roi) {
+    const canvas = document.createElement('canvas');
+    canvas.width = SIZE;
+    canvas.height = SIZE;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    const sw = source.videoWidth || source.naturalWidth || source.width || SIZE;
+    const sh = source.videoHeight || source.naturalHeight || source.height || SIZE;
+
+    // Default center-crop ROI (60% of frame) so the object fills the descriptor
+    const rx = roi ? roi.x : Math.floor(sw * 0.2);
+    const ry = roi ? roi.y : Math.floor(sh * 0.2);
+    const rw = roi ? roi.w : Math.floor(sw * 0.6);
+    const rh = roi ? roi.h : Math.floor(sh * 0.6);
+
+    ctx.drawImage(source, rx, ry, Math.max(1, rw), Math.max(1, rh), 0, 0, SIZE, SIZE);
+    return ctx.getImageData(0, 0, SIZE, SIZE);
+  }
+
+  function extractDescriptor(source, roi) {
+    const imgData = source instanceof ImageData ? source : getImageDataFromSource(source, roi);
+    const d = imgData.data;
+    const w = imgData.width;
+    const h = imgData.height;
+    const total = w * h;
+
+    // 1. HSV Color Histogram (16 Hue + 8 Sat + 8 Val = 32 dims)
+    const hueBins = new Array(16).fill(0);
+    const satBins = new Array(8).fill(0);
+    const valBins = new Array(8).fill(0);
+    const gray = new Float32Array(total);
+
+    for (let i = 0; i < total; i++) {
+      const idx = i * 4;
+      const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+      const [hv, sv, vv] = rgbToHsv(r, g, b);
+      // Weight hue by saturation so gray pixels don't pollute color hue
+      hueBins[Math.min(15, Math.floor(hv * 16))] += sv > 0.12 ? (0.4 + sv) : 0.08;
+      satBins[Math.min(7, Math.floor(sv * 8))] += 1;
+      valBins[Math.min(7, Math.floor(vv * 8))] += 1;
+      gray[i] = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+
+    const hueSum = hueBins.reduce((a, b) => a + b, 0) || 1;
+    const histH = hueBins.map((v) => v / hueSum);
+    const histS = satBins.map((v) => v / total);
+    const histV = valBins.map((v) => v / total);
+
+    // 2. 4x4 Spatial Grid Average RGB (48 dims) + Edge Energy (16) + Luma Std (16)
+    const cellW = w / GRID;
+    const cellH = h / GRID;
+    const gridRgb = [];
+    const gridEdge = [];
+    const gridContrast = [];
+
+    for (let gy = 0; gy < GRID; gy++) {
+      for (let gx = 0; gx < GRID; gx++) {
+        let sumR = 0, sumG = 0, sumB = 0, sumEdge = 0, sumL = 0, sumL2 = 0, count = 0;
+        const y0 = Math.floor(gy * cellH);
+        const y1 = Math.floor((gy + 1) * cellH);
+        const x0 = Math.floor(gx * cellW);
+        const x1 = Math.floor((gx + 1) * cellW);
+        for (let y = y0; y < y1; y++) {
+          for (let x = x0; x < x1; x++) {
+            const p = y * w + x;
+            const idx = p * 4;
+            sumR += d[idx] / 255;
+            sumG += d[idx + 1] / 255;
+            sumB += d[idx + 2] / 255;
+            const l = gray[p];
+            sumL += l;
+            sumL2 += l * l;
+            if (x > 0 && x < w - 1 && y > 0 && y < h - 1) {
+              const gxGrad =
+                -gray[(y - 1) * w + (x - 1)] + gray[(y - 1) * w + (x + 1)] +
+                -2 * gray[y * w + (x - 1)] + 2 * gray[y * w + (x + 1)] +
+                -gray[(y + 1) * w + (x - 1)] + gray[(y + 1) * w + (x + 1)];
+              const gyGrad =
+                -gray[(y - 1) * w + (x - 1)] - 2 * gray[(y - 1) * w + x] - gray[(y - 1) * w + (x + 1)] +
+                gray[(y + 1) * w + (x - 1)] + 2 * gray[(y + 1) * w + x] + gray[(y + 1) * w + (x + 1)];
+              sumEdge += Math.min(1, Math.sqrt(gxGrad * gxGrad + gyGrad * gyGrad) / 4);
+            }
+            count++;
+          }
+        }
+        count = count || 1;
+        const meanL = sumL / count;
+        const variance = Math.max(0, sumL2 / count - meanL * meanL);
+        gridRgb.push(sumR / count, sumG / count, sumB / count);
+        gridEdge.push(sumEdge / count);
+        gridContrast.push(Math.sqrt(variance));
+      }
+    }
+
+    // Weighted concatenation into 112-dim normalized vector
+    const weighted = [
+      ...histH.map((v) => v * 1.9),
+      ...histS.map((v) => v * 0.9),
+      ...histV.map((v) => v * 0.7),
+      ...gridRgb.map((v) => v * 0.75),
+      ...gridEdge.map((v) => v * 1.1),
+      ...gridContrast.map((v) => v * 0.9)
+    ];
+
+    // Dominant color name for human-readable description
+    let maxHueIdx = 0;
+    let avgSat = 0, avgVal = 0;
+    for (let i = 0; i < 16; i++) if (hueBins[i] > hueBins[maxHueIdx]) maxHueIdx = i;
+    for (let i = 0; i < 8; i++) {
+      avgSat += (i + 0.5) / 8 * histS[i];
+      avgVal += (i + 0.5) / 8 * histV[i];
+    }
+    const dominantColor = classifyColorName(maxHueIdx / 16, avgSat, avgVal);
+    const meanEdge = gridEdge.reduce((a, b) => a + b, 0) / gridEdge.length;
+
+    return {
+      vector: normalizeVector(weighted),
+      meta: {
+        dominantColor,
+        brightness: Math.round(avgVal * 100),
+        saturation: Math.round(avgSat * 100),
+        edgeDensity: Math.round(meanEdge * 100)
+      }
+    };
+  }
+
+  function classifyColorName(h, s, v) {
+    if (v < 0.22) return 'Black / Very Dark';
+    if (s < 0.16 && v > 0.76) return 'White / Silver';
+    if (s < 0.18) return 'Gray / Metallic';
+    const deg = h * 360;
+    if (deg < 18 || deg >= 342) return 'Red';
+    if (deg < 44) return 'Orange / Brown';
+    if (deg < 72) return 'Yellow / Gold';
+    if (deg < 160) return 'Green';
+    if (deg < 205) return 'Cyan / Teal';
+    if (deg < 258) return 'Blue';
+    if (deg < 296) return 'Purple';
+    return 'Pink / Magenta';
+  }
+
+  function cosineSimilarity(a, b) {
+    if (!a || !b || a.length !== b.length) return 0;
+    let dot = 0, na = 0, nb = 0;
+    for (let i = 0; i < a.length; i++) {
+      dot += a[i] * b[i];
+      na += a[i] * a[i];
+      nb += b[i] * b[i];
+    }
+    if (!na || !nb) return 0;
+    return Math.max(0, Math.min(1, dot / (Math.sqrt(na) * Math.sqrt(nb))));
+  }
+
+  function compareDescriptors(a, b) {
+    const cos = cosineSimilarity(a, b);
+    let sq = 0;
+    for (let i = 0; i < a.length; i++) {
+      const diff = a[i] - b[i];
+      sq += diff * diff;
+    }
+    const dist = Math.sqrt(sq);
+    // Normalized vectors have dist in [0, 2]; fuse cosine and distance smoothly
+    const distScore = Math.max(0, 1 - dist / 1.414);
+    const fused = cos * 0.65 + distScore * 0.35;
+    return Math.max(0, Math.min(1, fused));
+  }
+
+  /**
+   * Matches a live descriptor against an array of objects containing `signatures: [{vector}]`.
+   * Returns sorted top matches with honest percentage confidence.
+   */
+  function matchObject(liveVector, objects) {
+    const results = [];
+    for (const obj of objects) {
+      if (!obj.signatures || !obj.signatures.length) continue;
+      let best = 0;
+      for (const sig of obj.signatures) {
+        const score = compareDescriptors(liveVector, sig.vector || sig);
+        if (score > best) best = score;
+      }
+      // Map raw similarity [0.45..0.98] to intuitive calibrated confidence %
+      const confidence = Math.round(Math.max(0, Math.min(99, (best - 0.35) / 0.63 * 100)));
+      results.push({
+        objectId: obj.id,
+        name: obj.name,
+        category: obj.category,
+        lastZone: obj.zone,
+        rawScore: +best.toFixed(4),
+        confidence
+      });
+    }
+    results.sort((a, b) => b.rawScore - a.rawScore);
+    return results;
+  }
+
+  /**
+   * Captures a small JPEG data URL thumbnail from a video or image element.
+   */
+  function captureSnapshotDataUrl(source, maxWidth = 360, quality = 0.72) {
+    const sw = source.videoWidth || source.naturalWidth || source.width || 320;
+    const sh = source.videoHeight || source.naturalHeight || source.height || 240;
+    const scale = Math.min(1, maxWidth / Math.max(1, sw));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(sw * scale));
+    canvas.height = Math.max(1, Math.round(sh * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', quality);
+  }
+
+  /**
+   * Computes frame-to-frame pixel difference ratio for zone change detection.
+   * Returns { changePercent, changedBlocks, gridSize, heatmap }.
+   */
+  function computeFrameChange(baseImgData, currImgData, threshold = 28) {
+    if (!baseImgData || !currImgData || baseImgData.data.length !== currImgData.data.length) {
+      return { changePercent: 0, changedBlocks: 0, gridSize: 8, heatmap: [] };
+    }
+    const w = baseImgData.width;
+    const h = baseImgData.height;
+    const a = baseImgData.data;
+    const b = currImgData.data;
+    const blocks = 8;
+    const bw = w / blocks;
+    const bh = h / blocks;
+    const heatmap = [];
+    let changedPixels = 0;
+    let changedBlocks = 0;
+    const totalPixels = w * h;
+
+    for (let by = 0; by < blocks; by++) {
+      for (let bx = 0; bx < blocks; bx++) {
+        let bChanged = 0;
+        let bCount = 0;
+        for (let y = Math.floor(by * bh); y < Math.floor((by + 1) * bh); y++) {
+          for (let x = Math.floor(bx * bw); x < Math.floor((bx + 1) * bw); x++) {
+            const idx = (y * w + x) * 4;
+            const diff =
+              (Math.abs(a[idx] - b[idx]) +
+               Math.abs(a[idx + 1] - b[idx + 1]) +
+               Math.abs(a[idx + 2] - b[idx + 2])) / 3;
+            if (diff > threshold) {
+              bChanged++;
+              changedPixels++;
+            }
+            bCount++;
+          }
+        }
+        const ratio = bCount ? bChanged / bCount : 0;
+        heatmap.push(+ratio.toFixed(2));
+        if (ratio > 0.25) changedBlocks++;
+      }
+    }
+
+    return {
+      changePercent: +((changedPixels / Math.max(1, totalPixels)) * 100).toFixed(1),
+      changedBlocks,
+      gridSize: blocks,
+      heatmap
+    };
+  }
+
+  /**
+   * Computes a lightweight ImageData for motion comparison (full frame).
+   */
+  function captureFullFrame(source, size = 64) {
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(source, 0, 0, size, size);
+    return ctx.getImageData(0, 0, size, size);
+  }
+
+  global.ObjectMindCV = {
+    extractDescriptor,
+    matchObject,
+    captureSnapshotDataUrl,
+    computeFrameChange,
+    captureFullFrame,
+    cosineSimilarity,
+    compareDescriptors
+  };
+})(window);
+
+</script>
+<script>
+/**
+ * ObjectMind AI — 100% Offline Natural Language Memory Assistant
+ *
+ * Parses everyday questions AND direct memory commands with zero cloud APIs:
+ *  - "Where are my keys?" / "Find wallet" / "Location of spectacles"
+ *  - "What is on the study desk?" / "Show entryway items"
+ *  - "When did I last see my water bottle?"
+ *  - "Did anything move?" / "Show movement history of keys"
+ *  - "What am I missing?" / "Any stale or forgotten objects?"
+ *  - "Remember my glasses are on the nightstand" (creates/updates memory!)
+ *  - "I moved my wallet to the backpack"
+ *  - "List all zones" / "How many objects are tracked?"
+ */
+(function (global) {
+  'use strict';
+
+  const SYNONYMS = {
+    keys: ['key', 'keychain', 'car key', 'house key', 'bike key', 'keyring'],
+    wallet: ['purse', 'billfold', 'cardholder', 'cash', 'money'],
+    glasses: ['spectacles', 'specs', 'eyewear', 'sunglasses', 'frames'],
+    bottle: ['water bottle', 'flask', 'tumbler', 'thermos', 'sipper'],
+    phone: ['mobile', 'smartphone', 'cell', 'cellphone', 'handset'],
+    earbuds: ['headphones', 'earphones', 'airpods', 'headset', 'buds'],
+    charger: ['adapter', 'cable', 'usb', 'power bank', 'charging brick'],
+    medicine: ['meds', 'pills', 'tablets', 'inhaler', 'vitamin', 'pillbox'],
+    notebook: ['diary', 'journal', 'book', 'notepad', 'notes'],
+    watch: ['smartwatch', 'wristwatch', 'band', 'tracker'],
+    idcard: ['id card', 'badge', 'student id', 'access card', 'card'],
+    backpack: ['bag', 'rucksack', 'school bag', 'satchel'],
+    remote: ['tv remote', 'ac remote', 'controller']
+  };
+
+  function normalize(str) {
+    return String(str || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function formatAgo(iso) {
+    if (!iso) return 'never seen';
+    const ms = Date.now() - new Date(iso).getTime();
+    if (ms < 0 || ms < 10000) return 'just now';
+    const s = Math.floor(ms / 1000);
+    if (s < 60) return `${s}s ago`;
+    const m = Math.floor(s / 60);
+    if (m < 60) return `${m} min ago`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h} hr${h > 1 ? 's' : ''} ago`;
+    const d = Math.floor(h / 24);
+    return `${d} day${d > 1 ? 's' : ''} ago`;
+  }
+
+  function expandTokens(name) {
+    const base = normalize(name);
+    const tokens = new Set([base, ...base.split(' ').filter((w) => w.length > 2)]);
+    for (const [canon, syns] of Object.entries(SYNONYMS)) {
+      const all = [canon, ...syns];
+      if (all.some((term) => base.includes(term) || term.includes(base))) {
+        all.forEach((t) => tokens.add(t));
+      }
+    }
+    return [...tokens];
+  }
+
+  function levenshtein(a, b) {
+    const m = a.length, n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    const dp = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+    for (let j = 1; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        dp[i][j] = Math.min(
+          dp[i - 1][j] + 1,
+          dp[i][j - 1] + 1,
+          dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+        );
+      }
+    }
+    return dp[m][n];
+  }
+
+  function findBestObject(query, objects) {
+    const q = normalize(query);
+    if (!q) return null;
+    const qWords = q.split(' ').filter((w) => w.length > 2);
+    let bestObj = null;
+    let bestScore = 0;
+
+    for (const obj of objects) {
+      const objNorm = normalize(obj.name);
+      const terms = expandTokens(obj.name);
+      let score = 0;
+
+      if (q.includes(objNorm)) score = Math.max(score, 1.0);
+      for (const term of terms) {
+        if (term.length > 2 && q.includes(term)) score = Math.max(score, 0.85);
+      }
+      if (obj.nfcUid && q.includes(normalize(obj.nfcUid))) {
+        score = Math.max(score, 1.0);
+      }
+      // Fuzzy word match
+      const objWords = objNorm.split(' ').filter((w) => w.length > 2);
+      for (const qw of qWords) {
+        for (const ow of objWords) {
+          if (ow.includes(qw) || qw.includes(ow)) score = Math.max(score, 0.72);
+          const dist = levenshtein(qw, ow);
+          if (ow.length >= 4 && dist <= 1) score = Math.max(score, 0.78);
+          else if (ow.length >= 6 && dist <= 2) score = Math.max(score, 0.65);
+        }
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestObj = obj;
+      }
+    }
+    return bestScore >= 0.6 ? bestObj : null;
+  }
+
+  function findBestZone(query, zones) {
+    const q = normalize(query);
+    let best = null;
+    let bestScore = 0;
+    for (const z of zones) {
+      const zn = normalize(z.name);
+      if (q.includes(zn)) return z;
+      const words = zn.split(' ').filter((w) => w.length > 2);
+      for (const w of words) {
+        if (q.includes(w) && w.length > bestScore) {
+          bestScore = w.length;
+          best = z;
+        }
+      }
+    }
+    return best;
+  }
+
+  function titleCase(str) {
+    return str.trim().replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  function answer(rawQuery, state) {
+    const q = normalize(rawQuery);
+    const objects = state.objects || [];
+    const zones = state.zones || [];
+    const history = state.history || [];
+
+    if (!q) {
+      return {
+        intent: 'empty',
+        text: 'Try asking: "Where are my keys?", "What is on the study desk?", or "Remember my charger is on the nightstand."',
+        highlightObjectIds: [],
+        highlightZoneIds: []
+      };
+    }
+
+    // 1. Direct memory command: "remember (my) X is on/in/at (the) Y" or "I moved/put/placed my X on/to/in Y"
+    const cmdMatch = rawQuery.match(
+      /(?:remember(?:\s+that)?|note(?:\s+that)?|save|i\s+(?:put|placed|left|moved|kept))\s+(?:my\s+|the\s+|a\s+)?(.+?)\s+(?:is|are|was|were|to|in|on|at|inside|near)\s+(?:the\s+|my\s+)?(.+?)[.!?]*$/i
+    );
+    if (cmdMatch) {
+      const rawObj = cmdMatch[1].replace(/^(?:is|are)\s+/i, '').trim();
+      const rawZone = cmdMatch[2].replace(/^(?:on|in|at|the|my)\s+/i, '').trim();
+      if (rawObj.length >= 2 && rawZone.length >= 2) {
+        const matchedZone = findBestZone(rawZone, zones);
+        const targetZoneName = matchedZone ? matchedZone.name : titleCase(rawZone);
+        const matchedObj = findBestObject(rawObj, objects);
+        return {
+          intent: 'record_memory',
+          text: `Got it! Logging **${matchedObj ? matchedObj.name : titleCase(rawObj)}** at **${targetZoneName}** in memory right now.`,
+          action: {
+            type: 'UPSERT_OBJECT_LOCATION',
+            objectName: matchedObj ? matchedObj.name : titleCase(rawObj),
+            objectId: matchedObj ? matchedObj.id : null,
+            zoneName: targetZoneName,
+            zoneId: matchedZone ? matchedZone.id : null
+          },
+          highlightZoneIds: matchedZone ? [matchedZone.id] : [],
+          highlightObjectIds: matchedObj ? [matchedObj.id] : []
+        };
+      }
+    }
+
+    // 2. Help / capabilities
+    if (/\b(help|commands|what can you do|how to use)\b/.test(q)) {
+      return {
+        intent: 'help',
+        text: 'I can recall **object locations** ("Where are my keys?"), inspect **zones** ("What is on the study desk?"), report **movement history** ("Did anything move?"), flag **forgotten items** ("What am I missing?"), or **log memories directly** ("I put my phone on the nightstand").',
+        highlightObjectIds: [],
+        highlightZoneIds: []
+      };
+    }
+
+    // 3. Summary / count
+    if (/\b(how many|summary|overview|status|stats|total|everything|list all)\b/.test(q) && !findBestZone(q, zones)) {
+      const stale = objects.filter((o) => {
+        if (!o.lastSeen) return true;
+        return Date.now() - new Date(o.lastSeen).getTime() > 1000 * 60 * 120;
+      });
+      const listPreview = objects.slice(0, 6).map((o) => `• **${o.name}** → ${o.zone}`).join('\n');
+      return {
+        intent: 'summary',
+        text: `I am tracking **${objects.length} physical object${objects.length === 1 ? '' : 's'}** across **${zones.length} zones** with **${history.length} memory events** (${stale.length} not seen recently).\n${listPreview}${objects.length > 6 ? `\n…and ${objects.length - 6} more.` : ''}`,
+        highlightObjectIds: objects.map((o) => o.id),
+        highlightZoneIds: []
+      };
+    }
+
+    // 4. List zones
+    if (/\b(zones|rooms|places|locations|areas)\b/.test(q) && !/\b(where|find|locate)\b/.test(q)) {
+      const lines = zones.map((z) => {
+        const count = objects.filter((o) => o.zoneId === z.id || o.zone === z.name).length;
+        return `• **${z.name}** — ${count} item${count === 1 ? '' : 's'}`;
+      });
+      return {
+        intent: 'list_zones',
+        text: `Monitored physical zones:\n${lines.join('\n')}`,
+        highlightObjectIds: [],
+        highlightZoneIds: zones.map((z) => z.id)
+      };
+    }
+
+    // 5. Missing / forgotten / stale alerts
+    if (/\b(missing|lost|forgot|forgotten|forgetting|stale|old|check|alert|alerts|warning)\b/.test(q)) {
+      const now = Date.now();
+      const missingOrStale = objects
+        .map((o) => ({
+          obj: o,
+          ageMs: o.lastSeen ? now - new Date(o.lastSeen).getTime() : Infinity
+        }))
+        .filter((x) => x.obj.status === 'missing' || x.ageMs > 1000 * 60 * 60)
+        .sort((a, b) => b.ageMs - a.ageMs);
+
+      if (!missingOrStale.length) {
+        return {
+          intent: 'alerts',
+          text: 'Everything looks fresh! All tracked objects were verified within the last hour.',
+          highlightObjectIds: [],
+          highlightZoneIds: []
+        };
+      }
+      const lines = missingOrStale.slice(0, 6).map((x) =>
+        `• **${x.obj.name}** (${x.obj.status === 'missing' ? 'flagged missing' : `last seen ${formatAgo(x.obj.lastSeen)}`}) — last known at **${x.obj.zone}**`
+      );
+      return {
+        intent: 'alerts',
+        text: `Here are the items needing attention:\n${lines.join('\n')}`,
+        highlightObjectIds: missingOrStale.map((x) => x.obj.id),
+        highlightZoneIds: []
+      };
+    }
+
+    // 6. Movement history ("did anything move", "history of X", "recent changes")
+    const isHistoryQ = /\b(move|moved|movement|history|timeline|change|changed|changes|recent|log|happened|activity)\b/.test(q);
+    if (isHistoryQ) {
+      const targetObj = findBestObject(q, objects);
+      if (targetObj) {
+        const events = history.filter((h) => h.objectId === targetObj.id || normalize(h.objectName) === normalize(targetObj.name)).slice(0, 5);
+        if (!events.length) {
+          return {
+            intent: 'object_history',
+            text: `**${targetObj.name}** is currently at **${targetObj.zone}**, with no earlier movement events logged yet.`,
+            highlightObjectIds: [targetObj.id],
+            highlightZoneIds: [targetObj.zoneId].filter(Boolean)
+          };
+        }
+        const lines = events.map((e) => `• ${formatAgo(e.timestamp)} — ${e.summary}`);
+        return {
+          intent: 'object_history',
+          text: `Recent memory timeline for **${targetObj.name}** (now at **${targetObj.zone}**):\n${lines.join('\n')}`,
+          highlightObjectIds: [targetObj.id],
+          highlightZoneIds: [targetObj.zoneId].filter(Boolean)
+        };
+      }
+
+      const moves = history.filter((h) => h.type === 'moved' || h.type === 'zone_change' || h.type === 'detected').slice(0, 5);
+      if (!moves.length) {
+        return {
+          intent: 'recent_history',
+          text: 'No recent movement events have been recorded yet.',
+          highlightObjectIds: [],
+          highlightZoneIds: []
+        };
+      }
+      const lines = moves.map((e) => `• ${formatAgo(e.timestamp)} — **${e.objectName}**: ${e.summary}`);
+      return {
+        intent: 'recent_history',
+        text: `Latest physical memory events:\n${lines.join('\n')}`,
+        highlightObjectIds: [...new Set(moves.map((m) => m.objectId).filter(Boolean))],
+        highlightZoneIds: []
+      };
+    }
+
+    // 7. Zone inspection ("what is on the study desk?")
+    const askedZone = findBestZone(q, zones);
+    const isZoneQ = /\b(what|whats|which|items|objects|show|inside|check|anything|list)\b/.test(q) && askedZone;
+    if (isZoneQ) {
+      const items = objects.filter((o) => o.zoneId === askedZone.id || normalize(o.zone) === normalize(askedZone.name));
+      if (!items.length) {
+        return {
+          intent: 'zone_query',
+          text: `I don't remember any objects currently in **${askedZone.name}**.`,
+          highlightObjectIds: [],
+          highlightZoneIds: [askedZone.id]
+        };
+      }
+      const lines = items.map((o) => `• **${o.name}** — seen ${formatAgo(o.lastSeen)} via ${o.lastSource || 'manual'}`);
+      return {
+        intent: 'zone_query',
+        text: `Objects remembered in **${askedZone.name}** (${items.length}):\n${lines.join('\n')}`,
+        highlightObjectIds: items.map((o) => o.id),
+        highlightZoneIds: [askedZone.id]
+      };
+    }
+
+    // 8. Object location lookup ("where are my keys?", "find wallet", "when did I see bottle?")
+    const targetObj = findBestObject(q, objects);
+    if (targetObj) {
+      const prevMove = history.find((h) => h.objectId === targetObj.id && h.fromZone && h.fromZone !== targetObj.zone);
+      const statusText = targetObj.status === 'missing' ? ' (flagged **missing**)' : '';
+      const moveNote = prevMove
+        ? `\nPreviously moved from **${prevMove.fromZone}** → **${prevMove.toZone}** (${formatAgo(prevMove.timestamp)}).`
+        : '';
+      const nfcNote = targetObj.nfcUid ? `\nLinked NFC tag: \`${targetObj.nfcUid}\`` : '';
+      const confNote = targetObj.confidence ? ` · ${targetObj.confidence}% match` : '';
+      return {
+        intent: 'find_object',
+        text: `Your **${targetObj.name}**${statusText} was last seen at **${targetObj.zone}** **${formatAgo(targetObj.lastSeen)}** via **${targetObj.lastSource || 'Memory Hub'}**${confNote}.${moveNote}${nfcNote}`,
+        highlightObjectIds: [targetObj.id],
+        highlightZoneIds: [targetObj.zoneId].filter(Boolean)
+      };
+    }
+
+    // 9. Fallback if a zone name was mentioned casually
+    if (askedZone) {
+      const items = objects.filter((o) => o.zoneId === askedZone.id || normalize(o.zone) === normalize(askedZone.name));
+      return {
+        intent: 'zone_query',
+        text: items.length
+          ? `**${askedZone.name}** currently holds: ${items.map((i) => `**${i.name}**`).join(', ')}.`
+          : `No objects are currently logged in **${askedZone.name}**.`,
+        highlightObjectIds: items.map((i) => i.id),
+        highlightZoneIds: [askedZone.id]
+      };
+    }
+
+    return {
+      intent: 'not_found',
+      text: `I couldn't find a matching object in memory for "${rawQuery}". Try teaching it via the **Live Vision Scanner**, tapping its **NFC Tag**, or typing: *"Remember my ${rawQuery.replace(/[^a-zA-Z0-9 ]/g, '').slice(0, 24).trim() || 'keys'} is on the Study Desk."*`,
+      highlightObjectIds: [],
+      highlightZoneIds: []
+    };
+  }
+
+  global.ObjectMindNLP = {
+    answer,
+    formatAgo,
+    findBestObject,
+    findBestZone
+  };
+})(window);
+
+</script>
+<script>
+/**
+ * ObjectMind AI — Offline Exhibition Dashboard Controller
+ * Works seamlessly in BOTH:
+ *  - Zero-install standalone mode (double-click index.html -> localStorage persistence)
+ *  - PowerShell IoT Hub mode (server.ps1 -> data/memory.json + Wi-Fi ESP32 HTTP API)
+ */
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'objectmind_ai_state_v1';
+  const IS_LOCAL_HOST = /^(localhost|127\.0\.0\.1|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+  const API_BASE = (location.protocol === 'file:' || !IS_LOCAL_HOST) ? '' : location.origin;
+
+  let state = null;
+  let serverOnline = false;
+  let voiceEnabled = false;
+  let highlightedObjects = new Set();
+  let highlightedZones = new Set();
+
+  // Camera & Vision state
+  let mediaStream = null;
+  let activeImageSource = null; // HTMLVideoElement or HTMLImageElement
+  let motionInterval = null;
+  let baselineFrame = null;
+  let lastMotionAlertAt = 0;
+
+  // Web Serial state
+  let serialPort = null;
+  let serialReader = null;
+
+  // ---------- Default Demo Seed ----------
+  function createDefaultState() {
+    const now = Date.now();
+    const ago = (mins) => new Date(now - mins * 60000).toISOString();
+    return {
+      version: 1,
+      updatedAt: new Date(now).toISOString(),
+      zones: [
+        { id: 'zone-desk', name: 'Study Desk', icon: 'desk', x: 26, y: 28, color: '#38bdf8', nodeId: 'ESP32-CAM-01' },
+        { id: 'zone-entry', name: 'Entryway Hook', icon: 'key', x: 74, y: 26, color: '#34d399', nodeId: 'ESP32-NFC-01' },
+        { id: 'zone-kitchen', name: 'Kitchen Counter', icon: 'cup', x: 26, y: 74, color: '#fbbf24', nodeId: 'ESP32-CAM-02' },
+        { id: 'zone-night', name: 'Nightstand', icon: 'lamp', x: 74, y: 74, color: '#a78bfa', nodeId: 'ARD-NFC-USB' }
+      ],
+      objects: [
+        {
+          id: 'obj-keys', name: 'House & Bike Keys', category: 'Essentials',
+          zoneId: 'zone-entry', zone: 'Entryway Hook', nfcUid: 'A3:4F:92:1B',
+          lastSeen: ago(4), lastSource: 'ESP32-NFC-01', sightings: 14, status: 'ok',
+          confidence: 99, notes: 'Brass keychain with blue rubber tag', snapshot: '', signatures: []
+        },
+        {
+          id: 'obj-wallet', name: 'Leather Wallet', category: 'Essentials',
+          zoneId: 'zone-desk', zone: 'Study Desk', nfcUid: 'C7:18:2E:84',
+          lastSeen: ago(19), lastSource: 'ESP32-CAM-01', sightings: 9, status: 'ok',
+          confidence: 93, notes: 'Brown bifold wallet next to lamp', snapshot: '', signatures: []
+        },
+        {
+          id: 'obj-glasses', name: 'Reading Glasses', category: 'Personal',
+          zoneId: 'zone-night', zone: 'Nightstand', nfcUid: '',
+          lastSeen: ago(42), lastSource: 'ARD-NFC-USB', sightings: 6, status: 'ok',
+          confidence: 89, notes: 'Black frame spectacles in gray case', snapshot: '', signatures: []
+        },
+        {
+          id: 'obj-bottle', name: 'Blue Water Bottle', category: 'Daily',
+          zoneId: 'zone-kitchen', zone: 'Kitchen Counter', nfcUid: 'E9:55:0A:3D',
+          lastSeen: ago(95), lastSource: 'ESP32-CAM-02', sightings: 11, status: 'ok',
+          confidence: 91, notes: '750ml steel insulated bottle', snapshot: '', signatures: []
+        },
+        {
+          id: 'obj-meds', name: 'Medicine Pillbox', category: 'Health',
+          zoneId: 'zone-kitchen', zone: 'Kitchen Counter', nfcUid: 'B1:7C:44:6F',
+          lastSeen: ago(300), lastSource: 'ESP32-NFC-01', sightings: 4, status: 'missing',
+          confidence: 96, notes: 'Daily reminder: check after breakfast', snapshot: '', signatures: []
+        }
+      ],
+      history: [
+        {
+          id: 'evt-1', timestamp: ago(4), type: 'nfc_tap',
+          objectId: 'obj-keys', objectName: 'House & Bike Keys',
+          fromZone: 'Study Desk', toZone: 'Entryway Hook', source: 'ESP32-NFC-01',
+          confidence: 99, summary: 'Tapped at Entryway Hook (moved from Study Desk)'
+        },
+        {
+          id: 'evt-2', timestamp: ago(19), type: 'detected',
+          objectId: 'obj-wallet', objectName: 'Leather Wallet',
+          fromZone: 'Study Desk', toZone: 'Study Desk', source: 'ESP32-CAM-01',
+          confidence: 93, summary: 'Verified on Study Desk by shelf camera'
+        },
+        {
+          id: 'evt-3', timestamp: ago(95), type: 'moved',
+          objectId: 'obj-bottle', objectName: 'Blue Water Bottle',
+          fromZone: 'Study Desk', toZone: 'Kitchen Counter', source: 'ESP32-CAM-02',
+          confidence: 91, summary: 'Moved from Study Desk to Kitchen Counter'
+        }
+      ],
+      nodes: [
+        { id: 'ESP32-CAM-01', type: 'ESP32-CAM', zone: 'Study Desk', status: 'standby', protocol: 'Wi-Fi HTTP', lastHeartbeat: ago(2), rssi: -54 },
+        { id: 'ESP32-NFC-01', type: 'ESP32 + MFRC522', zone: 'Entryway Hook', status: 'standby', protocol: 'Wi-Fi HTTP', lastHeartbeat: ago(4), rssi: -49 },
+        { id: 'ESP32-CAM-02', type: 'ESP32-CAM', zone: 'Kitchen Counter', status: 'standby', protocol: 'Wi-Fi HTTP', lastHeartbeat: ago(12), rssi: -63 },
+        { id: 'ARD-NFC-USB', type: 'Arduino + MFRC522', zone: 'Nightstand', status: 'standby', protocol: 'USB Serial', lastHeartbeat: ago(18), rssi: 0 }
+      ]
+    };
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function renderRichText(text) {
+    return esc(text)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+
+  function toast(msg) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    $('toastContainer').appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 3200);
+  }
+
+  function speak(text) {
+    if (!voiceEnabled || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const clean = String(text).replace(/[*_`•→]/g, ' ').replace(/\s+/g, ' ').trim();
+      const u = new SpeechSynthesisUtterance(clean);
+      u.rate = 1.03;
+      window.speechSynthesis.speak(u);
+    } catch {}
+  }
+
+  function logConsole(line) {
+    const box = $('iotConsole');
+    const ts = new Date().toLocaleTimeString();
+    box.textContent += `\n[${ts}] ${line}`;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function categoryEmoji(cat) {
+    const map = { Essentials: '🔑', Personal: '👓', Daily: '🧴', Electronics: '🎧', Health: '💊', Study: '📓', 'IoT Detected': '📡' };
+    return map[cat] || '📦';
+  }
+
+  function zoneCoord(z, idx) {
+    if (typeof z.x === 'number' && typeof z.y === 'number') return { x: z.x, y: z.y };
+    const positions = [{ x: 26, y: 28 }, { x: 74, y: 26 }, { x: 26, y: 74 }, { x: 74, y: 74 }, { x: 50, y: 50 }];
+    return positions[idx % positions.length];
+  }
+
+  // ---------- Persistence ----------
+  async function loadInitialState() {
+    if (API_BASE) {
+      try {
+        const healthRes = await fetch(`${API_BASE}/api/health`, { cache: 'no-store' });
+        if (healthRes.ok) {
+          serverOnline = true;
+          const res = await fetch(`${API_BASE}/api/state`, { cache: 'no-store' });
+          if (res.ok) {
+            state = await res.json();
+            updateBackendBadge();
+            return;
+          }
+        }
+      } catch {}
+    }
+    serverOnline = false;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) state = JSON.parse(saved);
+    } catch {}
+    if (!state || !state.objects) state = createDefaultState();
+    updateBackendBadge();
+  }
+
+  async function saveState() {
+    state.updatedAt = new Date().toISOString();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    if (serverOnline && API_BASE) {
+      try {
+        await fetch(`${API_BASE}/api/state`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+      } catch {
+        serverOnline = false;
+        updateBackendBadge();
+      }
+    }
+  }
+
+  function updateBackendBadge() {
+    const pill = $('backendStatusPill');
+    if (serverOnline) {
+      pill.className = 'pill hub';
+      pill.innerHTML = '<span class="dot"></span>PowerShell IoT Hub';
+    } else if (location.protocol.startsWith('http') && !IS_LOCAL_HOST) {
+      pill.className = 'pill offline';
+      pill.innerHTML = '<span class="dot"></span>Independent Web App';
+    } else {
+      pill.className = 'pill warn';
+      pill.innerHTML = '<span class="dot"></span>Standalone Browser Mode';
+    }
+  }
+
+  // Poll server when running with PowerShell hub so real ESP32 Wi-Fi events appear live!
+  let lastKnownUpdatedAt = '';
+  async function pollServer() {
+    if (!serverOnline || !API_BASE) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/state`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const remote = await res.json();
+      if (remote.updatedAt && remote.updatedAt !== lastKnownUpdatedAt && remote.updatedAt !== state.updatedAt) {
+        const latestEvt = remote.history && remote.history[0];
+        state = remote;
+        lastKnownUpdatedAt = remote.updatedAt;
+        renderAll();
+        if (latestEvt) {
+          toast(`📡 ${latestEvt.objectName}: ${latestEvt.summary}`);
+          logConsole(`REMOTE IOT: ${latestEvt.source} -> ${latestEvt.summary}`);
+        }
+      } else {
+        lastKnownUpdatedAt = remote.updatedAt || '';
+      }
+    } catch {}
+  }
+
+  // ---------- Memory Mutations ----------
+  function ensureZone(zoneName) {
+    let z = state.zones.find((item) => item.name.toLowerCase() === String(zoneName).toLowerCase());
+    if (!z) {
+      z = {
+        id: 'zone-' + Math.random().toString(36).slice(2, 8),
+        name: zoneName, icon: 'box', x: 50, y: 50, color: '#38bdf8', nodeId: 'MANUAL'
+      };
+      state.zones.push(z);
+    }
+    return z;
+  }
+
+  function recordEvent({ objectId, objectName, nfcUid, zoneName, source, eventType = 'detected', confidence = 95, snapshot = '', signature = null, notes = '', category = 'Essentials' }) {
+    const nowIso = new Date().toISOString();
+    const targetZone = ensureZone(zoneName || state.zones[0].name);
+
+    let obj = null;
+    if (objectId) obj = state.objects.find((o) => o.id === objectId);
+    if (!obj && nfcUid) obj = state.objects.find((o) => o.nfcUid && o.nfcUid.toLowerCase() === nfcUid.toLowerCase());
+    if (!obj && objectName) obj = state.objects.find((o) => o.name.toLowerCase() === objectName.toLowerCase());
+
+    let fromZone = targetZone.name;
+    if (obj) {
+      fromZone = obj.zone;
+      obj.zoneId = targetZone.id;
+      obj.zone = targetZone.name;
+      obj.lastSeen = nowIso;
+      obj.lastSource = source;
+      obj.sightings = (obj.sightings || 0) + 1;
+      obj.status = 'ok';
+      obj.confidence = confidence;
+      if (nfcUid && !obj.nfcUid) obj.nfcUid = nfcUid;
+      if (snapshot) obj.snapshot = snapshot;
+      if (signature) {
+        obj.signatures = obj.signatures || [];
+        obj.signatures.push(signature);
+        if (obj.signatures.length > 6) obj.signatures.shift();
+      }
+    } else {
+      obj = {
+        id: 'obj-' + Math.random().toString(36).slice(2, 9),
+        name: objectName || (nfcUid ? `Tagged Item (${nfcUid})` : 'Unnamed Object'),
+        category,
+        zoneId: targetZone.id,
+        zone: targetZone.name,
+        nfcUid: nfcUid || '',
+        lastSeen: nowIso,
+        lastSource: source,
+        sightings: 1,
+        status: 'ok',
+        confidence,
+        notes: notes || `Registered via ${source}`,
+        snapshot: snapshot || '',
+        signatures: signature ? [signature] : []
+      };
+      state.objects.unshift(obj);
+    }
+
+    const moved = fromZone !== targetZone.name;
+    const summary = moved
+      ? `Moved from ${fromZone} → ${targetZone.name} via ${source}`
+      : `Seen at ${targetZone.name} via ${source} (${eventType.replace('_', ' ')})`;
+
+    const evt = {
+      id: 'evt-' + Math.random().toString(36).slice(2, 9),
+      timestamp: nowIso,
+      type: moved ? 'moved' : eventType,
+      objectId: obj.id,
+      objectName: obj.name,
+      fromZone,
+      toZone: targetZone.name,
+      source,
+      confidence,
+      summary
+    };
+    state.history.unshift(evt);
+    if (state.history.length > 100) state.history = state.history.slice(0, 100);
+
+    // Update node status
+    const node = state.nodes.find((n) => n.id === source);
+    if (node) {
+      node.status = 'online';
+      node.lastHeartbeat = nowIso;
+      node.zone = targetZone.name;
+    }
+
+    highlightedObjects = new Set([obj.id]);
+    highlightedZones = new Set([targetZone.id]);
+
+    saveState();
+    renderAll();
+    return { obj, evt, moved };
+  }
+
+  // ---------- Rendering ----------
+  function renderKPIs() {
+    const now = Date.now();
+    const alerts = state.objects.filter((o) => o.status === 'missing' || !o.lastSeen || (now - new Date(o.lastSeen).getTime() > 2 * 3600000)).length;
+    $('kpiObjects').textContent = state.objects.length;
+    $('kpiZones').textContent = state.zones.length;
+    $('kpiEvents').textContent = state.history.length;
+    $('kpiAlerts').textContent = alerts;
+  }
+
+  function renderSpatialMap() {
+    const map = $('spatialMap');
+    map.innerHTML = '<div class="map-label">FLOORPLAN · LOCAL SPATIAL INDEX v1.0</div>';
+    const now = Date.now();
+
+    state.zones.forEach((z, idx) => {
+      const pos = zoneCoord(z, idx);
+      const box = document.createElement('div');
+      box.className = 'zone-box' + (highlightedZones.has(z.id) ? ' highlighted' : '');
+      box.style.left = `${pos.x}%`;
+      box.style.top = `${pos.y}%`;
+      box.style.setProperty('--zone-color', z.color || '#38bdf8');
+
+      const items = state.objects.filter((o) => o.zoneId === z.id || o.zone === z.name);
+      const itemsHtml = items.length
+        ? items.map((o) => {
+            const ageMs = o.lastSeen ? now - new Date(o.lastSeen).getTime() : Infinity;
+            const cls = o.status === 'missing' ? 'missing' : (ageMs > 3600000 ? 'stale' : '');
+            const hi = highlightedObjects.has(o.id) ? ' highlighted' : '';
+            return `<span class="obj-pin ${cls}${hi}" title="Seen ${esc(ObjectMindNLP.formatAgo(o.lastSeen))}"><span class="status-dot"></span>${esc(o.name)}</span>`;
+          }).join('')
+        : '<span style="font-size:11px; color:var(--text-dim);">No items logged</span>';
+
+      box.innerHTML = `
+        <div class="zone-head">
+          <span style="color:${esc(z.color || '#38bdf8')}">● ${esc(z.name)}</span>
+          <span class="zone-node">${items.length}</span>
+        </div>
+        <div class="zone-items">${itemsHtml}</div>
+      `;
+      box.addEventListener('click', () => {
+        highlightedZones = new Set([z.id]);
+        highlightedObjects = new Set(items.map((i) => i.id));
+        renderSpatialMap();
+        appendChat('user', `What is in ${z.name}?`);
+        const res = ObjectMindNLP.answer(`What is in ${z.name}?`, state);
+        appendChat('ai', res.text);
+        speak(res.text);
+      });
+      map.appendChild(box);
+    });
+  }
+
+  function renderTimeline() {
+    const list = $('timelineList');
+    if (!state.history.length) {
+      list.innerHTML = '<div class="card-sub">No events recorded yet.</div>';
+      return;
+    }
+    list.innerHTML = state.history.slice(0, 20).map((e) => `
+      <div class="tl-item">
+        <span class="tl-badge ${esc(e.type)}">${esc(e.type.replace('_', ' '))}</span>
+        <div class="tl-body">
+          <strong>${esc(e.objectName)}</strong> — ${esc(e.summary)}
+          <div class="tl-meta">${esc(ObjectMindNLP.formatAgo(e.timestamp))} · Source: ${esc(e.source)} · Conf: ${e.confidence || 95}%</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderSelects() {
+    const zoneOptions = state.zones.map((z) => `<option value="${esc(z.name)}">${esc(z.name)}</option>`).join('');
+    ['scannerZoneSelect', 'simZoneSelect', 'modalZone'].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      const prev = el.value;
+      el.innerHTML = zoneOptions;
+      if (prev && [...el.options].some((o) => o.value === prev)) el.value = prev;
+    });
+    const simObj = $('simObjectSelect');
+    if (simObj) {
+      const prev = simObj.value;
+      simObj.innerHTML = state.objects.map((o) => `<option value="${esc(o.id)}">${esc(o.name)}${o.nfcUid ? ` [${esc(o.nfcUid)}]` : ''}</option>`).join('');
+      if (prev && [...simObj.options].some((o) => o.value === prev)) simObj.value = prev;
+    }
+  }
+
+  function renderRegistry() {
+    const q = ($('registrySearch').value || '').toLowerCase().trim();
+    const filtered = state.objects.filter((o) =>
+      !q || o.name.toLowerCase().includes(q) || (o.zone || '').toLowerCase().includes(q) || (o.nfcUid || '').toLowerCase().includes(q) || (o.category || '').toLowerCase().includes(q)
+    );
+    const grid = $('registryGrid');
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="card-sub">No matching objects found.</div>';
+      return;
+    }
+    grid.innerHTML = filtered.map((o) => `
+      <div class="obj-card ${o.status === 'missing' ? 'missing' : ''}">
+        <div class="obj-card-top">
+          <div class="obj-thumb">${o.snapshot ? `<img src="${esc(o.snapshot)}" alt="${esc(o.name)}"/>` : categoryEmoji(o.category)}</div>
+          <div style="min-width:0; flex:1;">
+            <div class="obj-name">${esc(o.name)}</div>
+            <div class="obj-meta">Seen ${esc(ObjectMindNLP.formatAgo(o.lastSeen))} · ${o.sightings || 1} sightings</div>
+          </div>
+        </div>
+        <div class="obj-tags">
+          <span class="tag zone">📍 ${esc(o.zone)}</span>
+          <span class="tag ${o.status === 'missing' ? 'missing' : 'ok'}">${o.status === 'missing' ? 'MISSING' : 'TRACKED'}</span>
+          ${o.nfcUid ? `<span class="tag">NFC ${esc(o.nfcUid)}</span>` : ''}
+          ${(o.signatures && o.signatures.length) ? `<span class="tag">👁 ${o.signatures.length} visual</span>` : ''}
+        </div>
+        ${o.notes ? `<div class="card-sub">${esc(o.notes)}</div>` : ''}
+        <div class="obj-actions">
+          <button class="btn btn-sm btn-emerald" data-act="ping" data-id="${esc(o.id)}">✓ Seen Now</button>
+          <button class="btn btn-sm ${o.status === 'missing' ? 'btn-primary' : 'btn-amber'}" data-act="toggle-missing" data-id="${esc(o.id)}">${o.status === 'missing' ? 'Mark Found' : 'Flag Missing'}</button>
+          <button class="btn btn-sm" data-act="locate" data-id="${esc(o.id)}">Map</button>
+          <button class="btn btn-sm btn-danger" data-act="delete" data-id="${esc(o.id)}">✕</button>
+        </div>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('button[data-act]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        const act = btn.dataset.act;
+        const obj = state.objects.find((x) => x.id === id);
+        if (!obj) return;
+        if (act === 'ping') {
+          recordEvent({ objectId: obj.id, zoneName: obj.zone, source: 'Manual Check', eventType: 'detected', confidence: 100 });
+          toast(`Verified ${obj.name} at ${obj.zone}`);
+        } else if (act === 'toggle-missing') {
+          obj.status = obj.status === 'missing' ? 'ok' : 'missing';
+          saveState(); renderAll();
+          toast(`${obj.name} marked ${obj.status === 'missing' ? 'MISSING' : 'FOUND'}`);
+        } else if (act === 'locate') {
+          highlightedObjects = new Set([obj.id]);
+          highlightedZones = new Set([obj.zoneId]);
+          switchTab('map');
+          renderSpatialMap();
+        } else if (act === 'delete') {
+          state.objects = state.objects.filter((x) => x.id !== id);
+          saveState(); renderAll();
+          toast(`Removed ${obj.name}`);
+        }
+      });
+    });
+  }
+
+  function renderNodes() {
+    const grid = $('nodesGrid');
+    grid.innerHTML = state.nodes.map((n) => `
+      <div class="node-card">
+        <div class="node-head">
+          <span class="node-id">${esc(n.id)}</span>
+          <span class="pill ${n.status === 'online' ? 'offline' : 'warn'}"><span class="dot"></span>${esc(n.status)}</span>
+        </div>
+        <div class="card-sub">${esc(n.type)} · ${esc(n.protocol)}</div>
+        <div class="tl-meta">Zone: ${esc(n.zone)} · Last: ${esc(ObjectMindNLP.formatAgo(n.lastHeartbeat))}${n.rssi ? ` · ${n.rssi} dBm` : ''}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderAll() {
+    renderKPIs();
+    renderSpatialMap();
+    renderTimeline();
+    renderSelects();
+    renderRegistry();
+    renderNodes();
+  }
+
+  // ---------- Tabs ----------
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${name}`));
+  }
+  document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+  // ---------- Chat / Offline NLP ----------
+  function appendChat(role, text) {
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    div.innerHTML = renderRichText(text);
+    $('chatLog').appendChild(div);
+    $('chatLog').scrollTop = $('chatLog').scrollHeight;
+  }
+
+  function handleQuery(raw) {
+    const q = raw.trim();
+    if (!q) return;
+    appendChat('user', q);
+    const res = ObjectMindNLP.answer(q, state);
+    if (res.action && res.action.type === 'UPSERT_OBJECT_LOCATION') {
+      recordEvent({
+        objectId: res.action.objectId,
+        objectName: res.action.objectName,
+        zoneName: res.action.zoneName,
+        source: 'Voice/Text Memory',
+        eventType: 'detected',
+        confidence: 100
+      });
+    } else {
+      highlightedObjects = new Set(res.highlightObjectIds || []);
+      highlightedZones = new Set(res.highlightZoneIds || []);
+      renderSpatialMap();
+    }
+    appendChat('ai', res.text);
+    speak(res.text);
+  }
+
+  $('chatForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = $('chatInput').value;
+    $('chatInput').value = '';
+    handleQuery(val);
+  });
+
+  document.querySelectorAll('.chip[data-q]').forEach((c) => {
+    c.addEventListener('click', () => handleQuery(c.dataset.q));
+  });
+
+  $('clearHighlightBtn').addEventListener('click', () => {
+    highlightedObjects.clear();
+    highlightedZones.clear();
+    renderSpatialMap();
+  });
+
+  // Voice Input (Web Speech API)
+  $('micBtn').addEventListener('click', () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      toast('Voice input requires Chrome or Edge.');
+      return;
+    }
+    const rec = new SR();
+    rec.lang = 'en-US';
+    rec.interimResults = false;
+    $('micBtn').textContent = '● Listening…';
+    rec.onresult = (evt) => {
+      const transcript = evt.results[0][0].transcript;
+      $('chatInput').value = transcript;
+      handleQuery(transcript);
+    };
+    rec.onerror = () => toast('Could not hear speech. Try again.');
+    rec.onend = () => { $('micBtn').textContent = '🎤 Speak'; };
+    rec.start();
+  });
+
+  $('voiceToggleBtn').addEventListener('click', () => {
+    voiceEnabled = !voiceEnabled;
+    $('voiceToggleBtn').textContent = voiceEnabled ? '🔊 Voice: On' : '🔊 Voice: Off';
+    $('voiceToggleBtn').classList.toggle('active-toggle', voiceEnabled);
+    if (voiceEnabled) speak('ObjectMind voice readout enabled.');
+  });
+
+  // ---------- Live Vision Scanner ----------
+  function setVisionButtonsEnabled(enabled) {
+    ['identifyBtn', 'teachBtn', 'snapshotLogBtn', 'toggleMotionBtn'].forEach((id) => { $(id).disabled = !enabled; });
+    $('roiBox').style.display = enabled ? 'block' : 'none';
+    $('camPlaceholder').style.display = enabled ? 'none' : 'block';
+  }
+
+  $('startCamBtn').addEventListener('click', async () => {
+    try {
+      mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      const video = $('webcamVideo');
+      video.srcObject = mediaStream;
+      video.style.display = 'block';
+      $('uploadedPreview').style.display = 'none';
+      activeImageSource = video;
+      $('stopCamBtn').disabled = false;
+      $('startCamBtn').disabled = true;
+      setVisionButtonsEnabled(true);
+      toast('Webcam active! Frame an object in the dashed box.');
+    } catch (err) {
+      toast('Webcam unavailable — use Upload Photo instead.');
+      logConsole(`CAMERA ERROR: ${err.message}`);
+    }
+  });
+
+  $('stopCamBtn').addEventListener('click', () => {
+    stopMotionWatch();
+    if (mediaStream) {
+      mediaStream.getTracks().forEach((t) => t.stop());
+      mediaStream = null;
+    }
+    $('webcamVideo').style.display = 'none';
+    $('stopCamBtn').disabled = true;
+    $('startCamBtn').disabled = false;
+    activeImageSource = null;
+    setVisionButtonsEnabled(false);
+  });
+
+  $('photoUploadInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    stopMotionWatch();
+    if (mediaStream) { mediaStream.getTracks().forEach((t) => t.stop()); mediaStream = null; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = $('uploadedPreview');
+      img.onload = () => {
+        img.style.display = 'block';
+        $('webcamVideo').style.display = 'none';
+        activeImageSource = img;
+        $('stopCamBtn').disabled = true;
+        $('startCamBtn').disabled = false;
+        setVisionButtonsEnabled(true);
+        $('toggleMotionBtn').disabled = true;
+        const desc = ObjectMindCV.extractDescriptor(img);
+        $('descriptorMeta').textContent = `Dominant color: ${desc.meta.dominantColor} · Brightness: ${desc.meta.brightness}% · Edge density: ${desc.meta.edgeDensity}%`;
+        toast('Photo loaded! Teach or Identify now.');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $('teachBtn').addEventListener('click', () => {
+    if (!activeImageSource) return;
+    const name = $('teachNameInput').value.trim();
+    if (!name) { toast('Enter an object name first!'); $('teachNameInput').focus(); return; }
+    const zoneName = $('scannerZoneSelect').value;
+    const category = $('teachCategorySelect').value;
+    const nfcUid = $('teachNfcInput').value.trim();
+    const { vector, meta } = ObjectMindCV.extractDescriptor(activeImageSource);
+    const snapshot = ObjectMindCV.captureSnapshotDataUrl(activeImageSource);
+
+    recordEvent({
+      objectName: name,
+      category,
+      nfcUid,
+      zoneName,
+      source: 'Vision Scanner',
+      eventType: 'detected',
+      confidence: 100,
+      snapshot,
+      signature: { vector, meta, createdAt: new Date().toISOString() },
+      notes: `Learned visually (${meta.dominantColor}, edge ${meta.edgeDensity}%)`
+    });
+    $('descriptorMeta').textContent = `Learned "${name}" · ${meta.dominantColor} · Bright: ${meta.brightness}% · Edge: ${meta.edgeDensity}%`;
+    $('teachNameInput').value = '';
+    toast(`Learned "${name}" at ${zoneName}!`);
+    speak(`I learned your ${name} at the ${zoneName}.`);
+  });
+
+  $('identifyBtn').addEventListener('click', () => {
+    if (!activeImageSource) return;
+    const { vector, meta } = ObjectMindCV.extractDescriptor(activeImageSource);
+    $('descriptorMeta').textContent = `Live frame · ${meta.dominantColor} · Bright: ${meta.brightness}% · Edge: ${meta.edgeDensity}%`;
+    const matches = ObjectMindCV.matchObject(vector, state.objects);
+    const container = $('matchResults');
+    if (!matches.length) {
+      container.innerHTML = '<div class="card-sub">No visual fingerprints taught yet! Name the object above and click <b>Teach Object Fingerprint</b>.</div>';
+      return;
+    }
+    container.innerHTML = matches.slice(0, 4).map((m) => `
+      <div class="match-row">
+        <div class="match-row-head">
+          <strong>${esc(m.name)}</strong>
+          <span>${m.confidence}% match</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${m.confidence}%;"></div></div>
+      </div>
+    `).join('');
+
+    const best = matches[0];
+    if (best.confidence >= 60) {
+      const zoneName = $('scannerZoneSelect').value;
+      const snapshot = ObjectMindCV.captureSnapshotDataUrl(activeImageSource);
+      recordEvent({
+        objectId: best.objectId,
+        zoneName,
+        source: 'Vision Scanner',
+        eventType: 'detected',
+        confidence: best.confidence,
+        snapshot
+      });
+      toast(`Recognized ${best.name} (${best.confidence}%) at ${zoneName}!`);
+      speak(`Recognized ${best.name} at ${zoneName}.`);
+    } else {
+      toast(`Low confidence (${best.confidence}%). Teach this object first.`);
+    }
+  });
+
+  $('snapshotLogBtn').addEventListener('click', () => {
+    if (!activeImageSource) return;
+    const name = $('teachNameInput').value.trim() || 'Snapshot Item';
+    const zoneName = $('scannerZoneSelect').value;
+    const snapshot = ObjectMindCV.captureSnapshotDataUrl(activeImageSource);
+    recordEvent({ objectName: name, zoneName, source: 'Webcam Snapshot', eventType: 'detected', confidence: 90, snapshot });
+    toast(`Saved snapshot of "${name}" at ${zoneName}`);
+  });
+
+  function stopMotionWatch() {
+    if (motionInterval) { clearInterval(motionInterval); motionInterval = null; }
+    baselineFrame = null;
+    const cvs = $('motionOverlay');
+    if (cvs) cvs.getContext('2d').clearRect(0, 0, cvs.width, cvs.height);
+    $('toggleMotionBtn').textContent = '👁 Start Zone Change Watch';
+    $('motionStatus').textContent = 'Change: 0%';
+  }
+
+  $('toggleMotionBtn').addEventListener('click', () => {
+    if (motionInterval) { stopMotionWatch(); return; }
+    if (!mediaStream || !activeImageSource) return;
+    baselineFrame = ObjectMindCV.captureFullFrame(activeImageSource, 64);
+    $('toggleMotionBtn').textContent = '⏹ Stop Change Watch';
+    toast('Baseline captured! Place or remove an object in view.');
+
+    motionInterval = setInterval(() => {
+      if (!activeImageSource || activeImageSource.readyState < 2) return;
+      const curr = ObjectMindCV.captureFullFrame(activeImageSource, 64);
+      const diff = ObjectMindCV.computeFrameChange(baselineFrame, curr, 28);
+      $('motionStatus').textContent = `Change: ${diff.changePercent}%`;
+
+      // Render heatmap overlay
+      const cvs = $('motionOverlay');
+      cvs.width = 320; cvs.height = 200;
+      const ctx = cvs.getContext('2d');
+      ctx.clearRect(0, 0, cvs.width, cvs.height);
+      const bw = cvs.width / diff.gridSize;
+      const bh = cvs.height / diff.gridSize;
+      diff.heatmap.forEach((ratio, idx) => {
+        if (ratio > 0.22) {
+          const x = (idx % diff.gridSize) * bw;
+          const y = Math.floor(idx / diff.gridSize) * bh;
+          ctx.fillStyle = `rgba(251, 113, 133, ${Math.min(0.55, ratio * 0.65)})`;
+          ctx.fillRect(x, y, bw, bh);
+        }
+      });
+
+      if (diff.changePercent > 14 && Date.now() - lastMotionAlertAt > 8000) {
+        lastMotionAlertAt = Date.now();
+        const zoneName = $('scannerZoneSelect').value;
+        const snapshot = ObjectMindCV.captureSnapshotDataUrl(activeImageSource);
+        recordEvent({
+          objectName: `${zoneName} Activity`,
+          zoneName,
+          source: 'Zone Motion Sensor',
+          eventType: 'zone_change',
+          confidence: Math.min(99, Math.round(60 + diff.changePercent)),
+          snapshot,
+          category: 'IoT Detected'
+        });
+        toast(`⚡ Zone change (${diff.changePercent}%) detected at ${zoneName}!`);
+        baselineFrame = curr; // Reset baseline after event
+      }
+    }, 500);
+  });
+
+  // ---------- IoT Hardware Lab & Web Serial ----------
+  function handleIncomingHardwareJson(textLine) {
+    const trimmed = textLine.trim();
+    if (!trimmed) return;
+    logConsole(`USB <- ${trimmed}`);
+    try {
+      const payload = JSON.parse(trimmed);
+      const res = recordEvent({
+        objectName: payload.object_name || payload.objectName,
+        nfcUid: payload.nfc_uid || payload.nfcUid,
+        zoneName: payload.zone || 'Nightstand',
+        source: payload.node_id || payload.nodeId || 'ARD-NFC-USB',
+        eventType: payload.event_type || payload.type || 'nfc_tap',
+        confidence: payload.confidence || 99
+      });
+      toast(`📶 Hardware tap: ${res.obj.name} → ${res.obj.zone}`);
+      speak(`${res.obj.name} detected at ${res.obj.zone}.`);
+    } catch {
+      // Allow plain UID strings like "UID: A3:4F:92:1B"
+      const m = trimmed.match(/([0-9A-F]{2}(?::[0-9A-F]{2}){3,6})/i);
+      if (m) {
+        const res = recordEvent({ nfcUid: m[1].toUpperCase(), zoneName: $('simZoneSelect').value || 'Entryway Hook', source: 'ARD-NFC-USB', eventType: 'nfc_tap', confidence: 99 });
+        toast(`📶 NFC UID ${m[1].toUpperCase()} → ${res.obj.name}`);
+      }
+    }
+  }
+
+  $('connectSerialBtn').addEventListener('click', async () => {
+    if (!('serial' in navigator)) {
+      toast('Web Serial requires Chrome or Edge desktop browser.');
+      return;
+    }
+    try {
+      serialPort = await navigator.serial.requestPort();
+      await serialPort.open({ baudRate: 115200 });
+      $('connectSerialBtn').textContent = '✓ USB Connected';
+      $('connectSerialBtn').className = 'btn btn-emerald btn-sm';
+      logConsole('USB SERIAL CONNECTED @ 115200 baud. Waiting for NFC scans…');
+      toast('Connected to USB Serial hardware!');
+
+      const decoder = new TextDecoderStream();
+      serialPort.readable.pipeTo(decoder.writable);
+      serialReader = decoder.readable.getReader();
+      let buffer = '';
+      while (true) {
+        const { value, done } = await serialReader.read();
+        if (done) break;
+        buffer += value;
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop();
+        lines.forEach(handleIncomingHardwareJson);
+      }
+    } catch (err) {
+      logConsole(`SERIAL INFO: ${err.message}`);
+      toast('Serial connection closed or cancelled.');
+    }
+  });
+
+  function fireSimulatedEvent(eventType, sourceId) {
+    const objId = $('simObjectSelect').value;
+    const zoneName = $('simZoneSelect').value;
+    const obj = state.objects.find((o) => o.id === objId);
+    if (!obj) return;
+    const payload = {
+      node_id: sourceId,
+      event_type: eventType,
+      zone: zoneName,
+      object_name: obj.name,
+      nfc_uid: obj.nfcUid || undefined,
+      confidence: eventType === 'nfc_tap' ? 99 : (eventType === 'zone_change' ? 88 : 94)
+    };
+    logConsole(`SIM -> POST /api/iot/event ${JSON.stringify(payload)}`);
+    const res = recordEvent({
+      objectId: obj.id, nfcUid: obj.nfcUid, zoneName, source: sourceId,
+      eventType, confidence: payload.confidence
+    });
+    toast(`${res.moved ? '📦 Moved' : '✓ Verified'}: ${res.obj.name} @ ${zoneName}`);
+    speak(`${res.obj.name} ${res.moved ? 'moved to' : 'detected at'} ${zoneName}.`);
+  }
+
+  $('simNfcBtn').addEventListener('click', () => fireSimulatedEvent('nfc_tap', 'ESP32-NFC-01'));
+  $('simCamBtn').addEventListener('click', () => fireSimulatedEvent('detected', 'ESP32-CAM-01'));
+  $('simMotionBtn').addEventListener('click', () => fireSimulatedEvent('zone_change', 'ESP32-CAM-02'));
+  $('clearConsoleBtn').addEventListener('click', () => { $('iotConsole').textContent = '[Console cleared]'; });
+
+  // ---------- Registry Search & Modal ----------
+  $('registrySearch').addEventListener('input', renderRegistry);
+
+  function openModal() { $('addObjModal').classList.add('open'); $('modalName').focus(); }
+  function closeModal() { $('addObjModal').classList.remove('open'); }
+  $('quickAddObjBtn').addEventListener('click', openModal);
+  $('registryAddBtn').addEventListener('click', openModal);
+  $('closeModalBtn').addEventListener('click', closeModal);
+  $('cancelModalBtn').addEventListener('click', closeModal);
+
+  $('addObjForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    recordEvent({
+      objectName: $('modalName').value.trim(),
+      category: $('modalCategory').value,
+      zoneName: $('modalZone').value,
+      nfcUid: $('modalNfc').value.trim(),
+      notes: $('modalNotes').value.trim(),
+      source: 'Manual Entry',
+      eventType: 'detected',
+      confidence: 100
+    });
+    $('addObjForm').reset();
+    closeModal();
+    toast('New physical object saved to memory!');
+  });
+
+  // ---------- Export & Reset ----------
+  $('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `objectmind-memory-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    toast('Exported memory backup JSON.');
+  });
+
+  $('resetDemoBtn').addEventListener('click', async () => {
+    highlightedObjects.clear();
+    highlightedZones.clear();
+    if (serverOnline && API_BASE) {
+      try {
+        const res = await fetch(`${API_BASE}/api/demo/reset`, { method: 'POST' });
+        if (res.ok) { state = (await res.json()).state; renderAll(); toast('Exhibition demo state restored!'); return; }
+      } catch {}
+    }
+    state = createDefaultState();
+    await saveState();
+    renderAll();
+    toast('Exhibition demo state restored!');
+  });
+
+  // ---------- Clock & Boot ----------
+  setInterval(() => { $('clockPill').textContent = new Date().toLocaleTimeString(); }, 1000);
+  setInterval(pollServer, 2500);
+
+  (async function init() {
+    await loadInitialState();
+    renderAll();
+    appendChat('ai', '👋 Welcome to **ObjectMind AI**! I remember where your physical objects are — **100% offline**.\n\nTry asking *"Where are my keys?"*, *"What am I missing?"*, or head to **Live Vision Scanner** to teach me a real object with your webcam!');
+  })();
+})();
+
+</script>
+</body>
+</html>
